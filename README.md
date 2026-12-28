@@ -1,10 +1,12 @@
 # Noon
 
-A first-person daylight horror game that runs in the browser.
+A psychological first-person daylight horror game that runs in the browser.
 
 Your grandmother needs help with the harvest. Something walks the yard, and all you can see is its shadow. Shade is safe. Sunlight isn't. Be inside before noon.
 
-**Warning:** very loud jumpscares, strobing light, blood and bodies. Strobe and blood can be turned off in the settings.
+Somebody is always watching. When the eye at the top of the screen opens, find them and look back. Your mother left six pages around the farm, and finding all of them opens a third ending.
+
+**Warning:** strobing light, blood, bodies, and a few very loud moments. The game pretends to freeze and crash on purpose. Strobe and blood can be turned off in the settings.
 
 ## Controls
 

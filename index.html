@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Noon</title>
-<meta name="claude:search" content="Noon is a first-person daylight horror game that runs in the browser. You do chores on your grandmother's farm while something you can only see by its shadow walks the yard. Shade is safe, sunlight is not, and the shadows shrink toward noon. Realistic 3D models, sun-bleached film look, folk horror story, sunstroke hallucinations that drop you into other places, two endings.">
+<meta name="claude:search" content="Noon is a first-person daylight horror game that runs in the browser. You do chores on your grandmother's farm while something you can only see by its shadow walks the yard. Shade is safe, sunlight is not, and the shadows shrink toward noon. Psychological folk horror: something is always watching, the farm changes when you look away, your own body stops belonging to you, and the game itself starts to come apart. Three endings.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:light;--ink:#fffaf0;--red:#b3201a}
@@ -22,6 +22,17 @@ summary{cursor:pointer;min-height:44px}
 #sub{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);width:min(680px,88vw);text-align:center;font-size:23px;line-height:1.3}
 #pr{position:absolute;left:50%;top:56%;transform:translateX(-50%);white-space:nowrap}
 #ob{position:absolute;left:24px;top:18px;max-width:52vw;font-style:italic;opacity:.92}
+#ob,#ck,#nm,#pc,#pr,#sub{-webkit-text-stroke:4px #1b1108;paint-order:stroke fill;text-shadow:none;opacity:1!important}#ob{white-space:pre-line;transition:none;max-width:37vw!important}#ck{position:absolute;right:24px;top:18px;font-style:italic;opacity:.9}#nm{position:absolute;left:24px;bottom:18px;white-space:pre;font-size:26px}#pc{position:absolute;right:24px;bottom:18px;text-align:right;white-space:pre-line;opacity:.9}
+.s3 #nm,.s4 #nm{letter-spacing:.12em}.s4 #ob{transform:rotate(-.8deg)}
+.s5 #ob,.s5 #pc{font-family:"Courier New",monospace;font-style:normal}.s5 #ob{font-size:20px}.s5 #ck{color:#ff8d6b}.s5 #nm{letter-spacing:.35em;transform:rotate(-2deg)}
+.s6 #ob,.s7 #ob,.s8 #ob{font-family:"Courier New",monospace;font-style:normal;color:#ffb39a;transform:rotate(1.6deg) translate(1vw,3vh);animation:dr 9s ease-in-out infinite alternate}.s6 #pc,.s7 #pc,.s8 #pc{color:#ffb39a;font-size:21px}.s6 #nm,.s7 #nm,.s8 #nm{color:#ff6a4d;letter-spacing:.6em;transform:rotate(-5deg) translateY(-3vh);font-size:32px}.s6 #ck{transform:scaleX(-1)}
+.s7.ce #ob{top:auto;bottom:18vh;left:50%;transform:translateX(-50%)}
+.s9 #ob{left:0;right:0;max-width:none!important;top:16%;text-align:center;font-size:clamp(26px,4.4vw,52px);line-height:1.1;font-style:normal;color:#ff5a3d;animation:sh .13s steps(2) infinite}.s9 #pc{color:#ff5a3d;font-size:30px}.s9 #ck{font-size:60px;color:#ff5a3d;line-height:1}
+.s11 #ob{opacity:.75}
+@keyframes dr{to{transform:rotate(-2deg) translate(4vw,6vh)}}@keyframes sh{to{transform:translate(1px,-1px)}}
+#fz{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .5s}#fz.on{opacity:.34}
+#crash{position:fixed;inset:0;margin:0;padding:8vh 7vw;display:none;background:#120a04;color:#efcf7c;font:clamp(14px,2vw,20px)/1.6 "Courier New",monospace;white-space:pre-wrap;z-index:5}#crash.on{display:block}
+.fk details,.fk small{visibility:hidden}
 #hr{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(60px,15vw,190px);letter-spacing:-.03em;opacity:0;transition:opacity 1.2s;color:#fff}
 #wd{position:absolute;inset:0;display:none;place-items:center;font-size:clamp(50px,13vw,170px);letter-spacing:.02em;color:#fff;mix-blend-mode:difference;text-shadow:none;white-space:pre}
 #load{position:fixed;inset:0;display:grid;place-items:center;background:#e9e2cf;color:#4b3d22;font-size:22px}
@@ -30,11 +41,12 @@ summary{cursor:pointer;min-height:44px}
 </style>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script></head><body>
 <canvas id="g"></canvas>
-<div id="hud"><div id="hr"></div><div id="wd"></div><div id="ob"></div><div id="pr"></div><div id="sub"></div><div id="tch"><button data-k="KeyE" style="right:14px;bottom:150px">Use</button><button data-k="ShiftLeft" style="right:14px;bottom:220px">Run</button></div></div>
-<div id="title" class="ov"><div class="box"><p>Your grandmother needs help with the harvest. Be inside before noon.</p><div class="row"><button id="play">Come home</button><button id="cont" hidden>Continue</button></div>
+<div id="hud"><div id="hr"></div><div id="wd"></div><div id="ob"></div><div id="ck"></div><div id="nm"></div><div id="pc"></div><div id="pr"></div><div id="sub"></div><div id="tch"><button data-k="KeyE" style="right:14px;bottom:150px">Use</button><button data-k="ShiftLeft" style="right:14px;bottom:220px">Run</button></div></div>
+<div id="title" class="ov"><div class="box"><p id="tp">Your grandmother needs help with the harvest. Be inside before noon.</p><div class="row"><button id="play">Come home</button><button id="cont" hidden>Continue</button></div>
 <details><summary>Controls and settings</summary><p><b>WASD</b> walk, <b>mouse</b> or <b>arrow keys</b> look, <b>E</b> use, <b>Shift</b> run</p><div class="row" id="opts"><label><input type="checkbox" id="oG" checked>Blood</label><label><input type="checkbox" id="oF" checked>Strobe</label><label><input type="checkbox" id="oL">Faster graphics</label><label>Volume <input type="range" id="oV" min="0" max="1" step=".05" value=".8"></label><label>Look speed <input type="range" id="oS" min=".3" max="2.5" step=".1" value="1"></label></div></details>
-<p><small>Wear headphones. Very loud jumpscares, strobing light, blood and bodies. Strobe and blood can be turned off.</small></p></div></div>
-<div id="pause" class="ov"><div class="box"><h2>The sun hasn't stopped</h2><div class="row"><button id="res">Go back outside</button><button id="quit">Leave</button></div><div id="o2"></div></div></div>
+<p><small>Wear headphones. Strobing light, blood, bodies, and a few very loud moments. The game will pretend to freeze and break. Strobe and blood can be turned off.</small></p></div></div>
+<div id="fz"></div><pre id="crash"></pre>
+<div id="pause" class="ov"><div class="box"><h2 id="ph">The sun hasn't stopped</h2><div class="row"><button id="res">Go back outside</button><button id="quit">Leave</button></div><div id="o2"></div></div></div>
 <div id="note" class="ov"><div class="box"><div id="nt"></div></div></div>
 <div id="dead" class="ov"><div class="box"><h2 id="dh"></h2><p id="dp"></p><div class="row"><button id="again">Get up</button></div></div></div>
 <div id="end" class="ov"><div class="box"><h2 id="eh"></h2><div id="ep" style="white-space:pre-line"></div><div class="row"><button id="home">Close your eyes</button></div></div></div>
