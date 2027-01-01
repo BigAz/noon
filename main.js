@@ -45,7 +45,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&ui.playing
  // show the machine everything once, so nothing stalls later
  const T2=await import('./tape2.js');T2.dressHome();JP.hands();T2.prep();const ty=T2.toys();scene.add(ty);await new Promise(r=>setTimeout(r,20));
  await warm(k=>{L.textContent='THREADING THE TAPE '+Math.round(k*100)+'%'},i=>{shadows(sA,sB);if(i!==1)M.lampShadow()});scene.remove(ty);
- window.ready=1;L.style.display='none';showOff();requestAnimationFrame(frame)}catch(e){console.error(e);L.textContent='THE TAPE IS STUCK. '+(e?.message||e)}})();
+ window.ready=1;L.style.display='none';showOff();requestAnimationFrame(frame)}catch(e){console.error(e);L.textContent='THE TAPE IS STUCK. RELOAD THE PAGE.'}})();
 import('./tape2.js').then(m=>{SX.H2=m.H2;SX.T2=m});
 /* any key, any click: make sure the sound is awake */for(const e of['pointerdown','keydown'])addEventListener(e,()=>AU.wake(),true);
 window.SX={JP,S,P,C,K,clk,tick,render,GM,AU,A,CL,KP,O,X,Q,M,W,PL,FP,cam,scene,play,title,Lv,ren,tapeCard,jarred,hideTitle,go,tm};

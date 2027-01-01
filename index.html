@@ -9,7 +9,7 @@
 button{font:inherit;font-size:28px;line-height:1;color:#e4e6d8;background:rgba(0,0,0,.72);border:1px solid #8d9182;padding:10px 22px;min-height:48px;cursor:pointer}button:hover,button:focus-visible{background:#e4e6d8;color:#000;outline:none}
 .ov{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:flex-end;gap:12px;padding:3vh 20px 6.5vh;text-align:center;overflow:auto;z-index:3}.ov p{margin:0;max-width:34em;text-shadow:0 0 4px #000,0 0 4px #000,0 0 8px #000}.sm{font-size:20px;color:#c2c6b4}
 #pause{justify-content:center;background:rgba(0,0,0,.66)}.row{display:flex;gap:12px 18px;flex-wrap:wrap;justify-content:center;align-items:center}label{display:flex;gap:8px;align-items:center;min-height:44px;text-shadow:0 0 4px #000,0 0 6px #000}input[type=range]{width:120px;accent-color:#e4e6d8}input[type=checkbox]{width:20px;height:20px;accent-color:#e4e6d8}
-#load{position:fixed;inset:0;display:grid;place-items:center;background:#000;z-index:4}#nm{position:fixed;left:50%;top:14%;transform:translateX(-50%);width:12em;max-width:80vw;font:inherit;font-size:30px;background:#000;color:#a8f0b2;border:1px solid #6c8a66;padding:8px;text-align:center;display:none;z-index:2;text-transform:uppercase}
+#load{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:0 max(24px,50vw - 15em);background:#000;z-index:4}#nm{position:fixed;left:50%;top:14%;transform:translateX(-50%);width:12em;max-width:80vw;font:inherit;font-size:30px;background:#000;color:#a8f0b2;border:1px solid #6c8a66;padding:8px;text-align:center;display:none;z-index:2;text-transform:uppercase}
 #tb{display:none}#tb button{position:fixed;z-index:2;min-width:68px;padding:10px;opacity:.72;touch-action:none}#tE{right:16px;bottom:108px}#tS{right:16px;bottom:28px}#tF{right:110px;bottom:28px}#tP{right:12px;top:12px}
 @media(max-height:560px){.ov{padding-bottom:3vh;gap:6px}.ov p{font-size:18px}button{min-height:40px;font-size:22px;padding:6px 16px}}
 </style>
@@ -23,4 +23,10 @@ button{font:inherit;font-size:28px;line-height:1;color:#e4e6d8;background:rgba(0
 <div class="row sm"><label>VOLUME <input type="range" id="vol2" min="0" max="1" step=".05"></label><label>MOUSE <input type="range" id="sen" min=".3" max="2.2" step=".05"></label><label><input type="checkbox" id="cu2"> SOUND CAPTIONS</label></div>
 <p class="sm">WASD MOVE &nbsp; CLICK HIT &nbsp; E USE &nbsp; F FLASHLIGHT &nbsp; HOLD SPACE CLOSE YOUR EYES</p></div>
 <div id="load">LOADING</div>
+<script>
+// if it cannot start, say so. nobody should sit and watch the word LOADING
+{const L=document.getElementById('load');let g;try{g=document.createElement('canvas').getContext('webgl2')}catch{}
+if(g)g.getExtension('WEBGL_lose_context')?.loseContext();else L.textContent="THIS BROWSER CAN'T SHOW 3D GRAPHICS. TURN ON GRAPHICS ACCELERATION IN ITS SETTINGS, OR TRY ANOTHER BROWSER OR COMPUTER.";
+addEventListener('error',()=>{if(g&&!window.ready)L.textContent='THE TAPE IS STUCK. RELOAD THE PAGE.'},true)}
+</script>
 <script type="module" src="main.js"></script></body></html>
