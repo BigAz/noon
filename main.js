@@ -1,0 +1,51 @@
+// press play
+import FONT from './font.js';
+import {T,V3,C,cam,scene,ren,render,size,PI,R,cl,mix,ease,resetExposure,vol,gob,F,clearRing,pre,quality,warm} from './vhs.js';
+import * as M from './mats.js';import * as W from './world.js';import {O,X,Q,Lv,loadAll,buildCell,setCell,pt,hemi,lamp,torch,sA,sB,cellLight,shadows} from './world.js';
+import * as PL from './places.js';import {initFP,tickFP,FP} from './fp.js';import * as KP from './keeper.js';import {initKeeper,tickKeeper,tickBeam,K} from './keeper.js';
+import * as AU from './audio.js';import {A} from './audio.js';
+import * as GM from './game.js';import {S,P,clk,tickGame,lis,ui,opt,hud,osdText,save,loadSave,clearSave,newRun,go,wait,until,each,over,lockNow,unlock,redraw,saveOpt,touch,act,say,sub,date} from './game.js';
+import * as CL from './cell.js';import {person,arms,bend,nod,unveil,rest,beetle,faceRig} from './people.js';
+import {intake,setIntake,tm} from './intake.js';import {tape1,roomReset} from './tape1.js';
+import LMK from './lm.js';import * as JP from './jump.js';
+const $=i=>document.getElementById(i);
+let acc=0,nf=0,ql=0;export function tick(dt){tickGame(dt);M.G.t.value=clk.t%1000;tickKeeper(dt);tickBeam(dt);tickFP(dt);AU.tick(dt,lis())}
+function fit(){const w=Math.min(innerWidth,innerHeight*4/3),d=Math.min(1.25,devicePixelRatio||1);const q=Math.min(ql?ql>1?560:720:960,Math.max(480,Math.round(w*d)));size(q,Math.round(q*.75))}addEventListener('resize',fit);
+let last=0;function frame(n){requestAnimationFrame(frame);if(n-last<13)return;const dt=Math.min(.05,(n-last)/1000||.016);if(window.ready&&!document.hidden&&ql<2){acc+=Math.min(.2,(n-last)/1000);if(++nf===90){if(acc/nf>.030){ql++;quality(ql);fit()}acc=nf=0}}last=n;if(!window.ready||document.hidden)return;if(!ui.paused){tick(dt);render(dt)}else render(dt,{flat:1})}
+// ---- title. it is always on
+let sleeper=null;function title(){newRun();pre.clear();AU.hush();AU.stopLoops(.4);A.cut=0;ui.playing=false;ui.paused=false;document.body.classList.remove('on');unlock();act.key=null;act.click=null;act.hit=null;GM.typer(null);$('tb').style.display='none';$('nm').style.display='none';
+ Object.assign(C,{fade:0,white:0,blur:0,dim:0,warp:0,jam:0,inv:0,blue:0,rew:0,pink:0,key:.20,exMax:9,noise:1,track:.25,wob:.1,zoom:0,sat:.55,norec:true});cam.near=.03;P.force=0;P.lid=0;roomReset();CL.W.lamp=CL.W.lampW=.13;CL.W.fan=.35;CL.W.fanW=.35;CL.W.gap=.9;FP.mode='none';P.mode='rail';P.noblink=1;P.nopick=1;P.prompt='';P.canShut=false;O.chart.visible=true;O.bolt0.visible=true;O.wall.d.fill(0);O.wall.cem.fill(0);O.wall.update();O.pile.count=0;O.deadHand.visible=false;O.bug.visible=true;O.bugU=null;
+ const s=O.sleeper;s.visible=true;O.bl0.visible=false;O.bl1.visible=true;hud.stampOn=false;hud.human=false;hud.card=[['SPECIMEN SIX',104,92]];osdText('');sub('');GM.hint('');redraw();Object.assign(date,{y:1994,m:2,d:10,s:3*3600+5*60});
+ cam.position.set(.30,2.30,.32);cam.lookAt(1.02,1.16,2.65);cam.fov=60;P.fov=60;resetExposure();K.on=true;K.in=true;KP.put(1.34,2.62,-1.9);KP.pose({lean:.55,nod:.3},1);K.yawW=-1.9;
+ const t0=clk.t;each('ttl',()=>{const t=clk.t-t0,c=(t%34)/34;const k=c<.5?c*2:2-c*2;KP.pose({lean:.35+.65*ease(k*1.6-.3),nod:.25,ar:[.66,.35*ease(k*2-.6),.5]});cam.position.set(.30,2.30,.32);cam.lookAt(1.02+Math.sin(t*.11)*.05,1.16,2.65);C.track=.2+.15*Math.sin(t*.4);/* he does not stay looking at the bed */if(t%34>27&&t%34<31){K.nyW=.7;K.yawW=-1.9+.5}else K.yawW=-1.9})}
+const hideTitle=()=>{$('off').style.display='none';O.sleeper.visible=false;O.bl0.visible=true;O.bl1.visible=false;hud.card=null;K.on=false;K.in=false;K.yawW=undefined;KP.pose({},1);P.noblink=0;P.nopick=0;C.norec=false;C.sat=1;C.track=0;C.wob=0;clearRing();redraw()};
+// ---- cards, and the blue
+export async function tapeCard(a,b){GM.hooks.clear();GM.items.clear();act.hit=act.click=act.key=null;P.lookK=undefined;GM.hint('');hud.stampOn=false;hud.human=false;AU.stopLoops(.2);AU.hush();sub('');P.prompt='';FP.mode='none';P.mode='rail';C.fade=1;C.fadeC=[0,0,0];hud.card=null;osdText('');redraw();AU.play('vstop',{g:.8});await wait(.5);C.blue=1;AU.loop('L_reel',.25,{t:.1});AU.play('vin',{g:.9});await wait(1.3);hud.card=[[a,228,76],[b,286,44]];redraw();await wait(3.0);hud.card=null;redraw();AU.play('vplay',{g:.8});AU.loop('L_reel',0,{t:.2});await wait(.5);C.blue=0;C.jam=.8;await wait(.12);C.jam=0;clearRing()}
+// ---- when there is nothing left of you to keep
+async function jarred(){for(const k in X)X[k].visible=false;X.jar.visible=true;AU.stopLoops(.2);A.zone='jar';C.fade=1;P.mode='rail';P.noblink=1;P.force=0;P.canShut=false;FP.mode='none';hud.human=true;S.human=0;redraw();M.G.lon.value=0;lamp.intensity=0;sA.intensity=0;sB.intensity=0;torch.intensity=0;hemi.intensity=.10;hemi.color.set('#b8c0b0');pt.color.set('#ffe6c0');pt.position.set(40.25,1.55,.35);pt.intensity=.5;scene.environmentIntensity=.35;cam.near=.004;cam.fov=78;P.fov=78;cam.position.set(40,1.018,-.018);cam.lookAt(40,1.07,.3);resetExposure();
+ const t0=clk.t;K.on=true;K.in=true;K.zone='jar';unveil(K.o,0);KP.put(40.02,.62,PI);K.y=-.72;KP.pose({lean:.35,nod:.1},1);K.breath=.5;AU.loop('L_hum',.1);AU.loop('L_d2',.25,{t:2});each('jr',()=>{const t=clk.t-t0;cam.position.set(40+Math.sin(t*1.7)*.0015,1.018+Math.abs(Math.sin(t*3.1))*.001,-.018);cam.rotation.z=Math.sin(t*1.1)*.05;if(t>5){KP.faceTo(40+.01*Math.sin(t*.6),1.075,mix(.30,.155,ease((t-5)/4)))}});await wait(.5);C.fade=0;AU.play('skit0',{g:.4});await say('d01');await wait(1.0);AU.play('glassc',{g:.5});await wait(1.4);await say(['d02','name']);await wait(1.2);AU.play('glassc',{g:.8});await wait(.5);await say('d03');await wait(1.0);each('jr');AU.play('cutoff',{g:.7});C.fade=1;AU.stopLoops(.1);K.on=false;K.in=false;K.zone=null;K.y=0;K.breath=0;X.jar.visible=false;await wait(1.3);C.fade=0;cam.near=.03;osdText('REW');await GMrew()}
+import {rewind} from './cell.js';const GMrew=()=>rewind(2.6);
+export async function play(from=0){newRun();pre.clear();hideTitle();ui.playing=true;ui.paused=false;document.body.classList.add('on');if(touch.on)$('tb').style.display='block';P.noLock=0;document.body.classList.remove('pt');if(from)lockNow();P.canShut=true;GM.hint('');for(const k in GM.K)GM.K[k]=0;
+ const T2=await import('./tape2.js');if(from<1)await intake();
+ if(from<2){for(;;){await tapeCard('TAPE 1','THE ROOM');S.human=100;const r=await tape1();if(r!=='dead')break;await jarred()}await T2.tunnel1();S.tape=2;S.h2=S.human;save()}
+ if(from<3){S.h2=S.h2??S.human;for(;;){await tapeCard('TAPE 2','YOUR ROOM');S.human=S.h2=Math.max(40,S.h2);save();const r=await T2.tape2();if(r!=='dead')break;await jarred()}S.tape=3;save()}
+ const T3=await import('./tape3.js');await T3.tape3(tapeCard,from>=3);S.done=1;clearSave();title();showOff()}
+const showOff=()=>{const s=loadSave();$('cont').style.display=s?'':'none';if(s)$('cont').textContent='CARRY ON  (TAPE '+s.tape+')';$('off').style.display='flex'};
+const pause=on=>{if(!ui.playing&&on!==false)return;if(on===1)on=false;else if(on===undefined)on=!ui.paused;ui.paused=on;$('pause').style.display=on?'flex':'none';$('tb').style.display=touch.on&&!on?'block':'none';AU.susp(on);for(const k in GM.K)GM.K[k]=0;act.held=false;if(on){unlock();document.body.classList.remove('on')}else{document.body.classList.add('on');lockNow(1)}};ui.onPause=pause;
+const start=async t=>{$('on').disabled=$('cont').disabled=true;opt.vol=+$('vol').value;const l=AU.start();AU.setVol(opt.vol);await l;$('on').disabled=$('cont').disabled=false;if(t)AU.prepName(S.name);else A.all?.then(()=>AU.loadNames());go(()=>play(t))};
+$('on').onclick=()=>{Object.assign(S,{tape:0,mid:0});start(0)};$('cont').onclick=()=>{const s=loadSave();if(!s)return;Object.assign(S,s);start(S.tape)};
+$('res').onclick=()=>pause(false);$('quit').onclick=()=>{ui.paused=false;$('pause').style.display='none';AU.susp(false);title();showOff()};$('rst').onclick=()=>{ui.paused=false;$('pause').style.display='none';AU.susp(false);AU.stopLoops(.1);AU.hush();const s=loadSave();if(s&&S.tape>0){Object.assign(S,s);go(()=>play(S.tape))}else go(()=>play(0))};
+for(const[i,f]of[['vol',v=>{opt.vol=v;$('vol2').value=v;AU.setVol(v)}],['vol2',v=>{opt.vol=v;$('vol').value=v;AU.setVol(v)}],['sen',v=>{opt.sens=v}]])$(i).oninput=()=>{f(+$(i).value);saveOpt()};$('fl').onchange=()=>{opt.flash=$('fl').checked;saveOpt()};for(const i of['cu','cu2'])$(i).onchange=()=>{opt.cues=$(i).checked;$('cu').checked=$('cu2').checked=opt.cues;saveOpt()};
+$('vol').value=$('vol2').value=opt.vol;$('sen').value=opt.sens;$('fl').checked=opt.flash!==false;$('cu').checked=$('cu2').checked=!!opt.cues;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&ui.playing&&!ui.paused)pause(true)});
+// ---- thread the tape
+(async()=>{const L=$('load');fit();try{const ff=new FontFace('VT323','url(data:font/woff2;base64,'+FONT+')');const fonts=ff.load().then(f=>document.fonts.add(f)).catch(()=>{});await fonts;M.LM('cell').k=LMK.cell;M.LM('home').k=LMK.home;O.hd=LMK.hd;O.cd=LMK.cd;let ld=0;const tk=()=>{L.textContent='LOADING '+Math.round(++ld/9*100)+'%'};await Promise.all([loadAll(tk),AU.fetchSound(tk)]);buildCell();initFP();initKeeper();O.face=faceRig();scene.add(O.face);CL.dressCell();PL.buildIntake();PL.buildTunnel();PL.buildHome();PL.buildObs();PL.buildTunnel2();PL.buildSmall();PL.buildJar();
+ const s=O.sleeper=person('seven');arms(s,.74);s.rotation.set(PI/2,PI,0);s.position.set(.50,.55,1.40);s.scale.setScalar(1);X.cell.add(s);O.seven=person('seven');O.seven.visible=false;scene.add(O.seven);
+ await M.texReady();M.env();PL.reflect(ren,K);title();
+ // show the machine everything once, so nothing stalls later
+ const T2=await import('./tape2.js');T2.dressHome();JP.hands();T2.prep();const ty=T2.toys();scene.add(ty);await new Promise(r=>setTimeout(r,20));
+ await warm(k=>{L.textContent='THREADING THE TAPE '+Math.round(k*100)+'%'},i=>{shadows(sA,sB);if(i!==1)M.lampShadow()});scene.remove(ty);
+ window.ready=1;L.style.display='none';showOff();requestAnimationFrame(frame)}catch(e){console.error(e);L.textContent='THE TAPE IS STUCK. '+(e?.message||e)}})();
+import('./tape2.js').then(m=>{SX.H2=m.H2;SX.T2=m});
+/* any key, any click: make sure the sound is awake */for(const e of['pointerdown','keydown'])addEventListener(e,()=>AU.wake(),true);
+window.SX={JP,S,P,C,K,clk,tick,render,GM,AU,A,CL,KP,O,X,Q,M,W,PL,FP,cam,scene,play,title,Lv,ren,tapeCard,jarred,hideTitle,go,tm};

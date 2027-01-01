@@ -1,54 +1,26 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<title>Noon</title>
-<meta name="claude:search" content="Noon is a first-person daylight horror game that runs in the browser. You do chores on your grandmother's farm while something you can only see by its shadow walks the yard. Shade is safe, sunlight is not, and the shadows shrink toward noon. Psychological folk horror: something is always watching, the farm changes when you look away, your own body stops belonging to you, and the game itself starts to come apart. Three endings.">
+<html lang="en"><head><meta charset="utf-8"><link rel="icon" href="data:,"><title>Specimen Six</title>
+<meta name="claude:search" content="Specimen Six is a 3D first-person analog horror game that looks like a worn VHS tape. A computer on an old monitor asks a few questions, then the player wakes in a concrete room and slowly chisels through the wall while something outside listens. Play is digging under the noise of a fan, hiding in bed with closed eyes, and listening for footsteps. Dark, grainy camcorder look with body horror, jump scares and two endings. Also known as a stealth escape-room horror, found-footage game.">
+<meta name="description" content="A first-person analog horror game. A computer asks you a few questions. Then you wake up in a concrete room, and the only way out is through the wall. Wear headphones.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-:root{color-scheme:light;--ink:#fffaf0;--red:#b3201a}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0;overflow:hidden;background:#e9e2cf;color:var(--ink);font:18px/1.5 Georgia,"Times New Roman",serif}
-#g{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
-button{font:inherit;font-size:22px;color:#1b1108;background:#efcf7c;border:0;padding:10px 26px;min-height:48px;cursor:pointer}
-button:hover,button:focus-visible{background:var(--red);color:#fff;outline:none}
-.ov{position:fixed;inset:0;display:none;padding:28px;overflow:auto}.ov.on{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start}
-.box{width:min(560px,100%)}p{margin:0 0 12px}small{font-size:15px}.row{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
-h2{font-size:38px;line-height:1.1;font-weight:400;margin:0 0 12px}
-#title{color:#fff;text-shadow:0 1px 10px #3a2a10cc,0 0 2px #3a2a10}#title button{text-shadow:none}
-label{display:flex;align-items:center;gap:8px;min-height:44px}input{accent-color:var(--red)}input[type=checkbox]{width:20px;height:20px}
-summary{cursor:pointer;min-height:44px}
-#dead{background:#070303!important;color:#d9c49a!important}#dead p{font-size:26px;font-style:italic}#pause,#dead,#end{background:#1b1108f2;color:#efcf7c;justify-content:center!important;align-items:center!important}
-#note{justify-content:center!important;align-items:center!important}#note .box{background:#efe6cc;color:#2a2013;padding:30px;white-space:pre-line;font-style:italic;box-shadow:0 12px 50px #0006;transform:rotate(-.7deg)}
-#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 0 5px #000c,0 1px 2px #000}
-#sub{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);width:min(680px,88vw);text-align:center;font-size:23px;line-height:1.3}
-#pr{position:absolute;left:50%;top:56%;transform:translateX(-50%);white-space:nowrap}
-#ob{position:absolute;left:24px;top:18px;max-width:52vw;font-style:italic;opacity:.92}
-#ob,#ck,#nm,#pc,#pr,#sub{-webkit-text-stroke:4px #1b1108;paint-order:stroke fill;text-shadow:none;opacity:1!important}#ob{white-space:pre-line;transition:none;max-width:37vw!important}#ck{position:absolute;right:24px;top:18px;font-style:italic;opacity:.9}#nm{position:absolute;left:24px;bottom:18px;white-space:pre;font-size:26px}#pc{position:absolute;right:24px;bottom:18px;text-align:right;white-space:pre-line;opacity:.9}
-.s3 #nm,.s4 #nm{letter-spacing:.12em}.s4 #ob{transform:rotate(-.8deg)}
-.s5 #ob,.s5 #pc{font-family:"Courier New",monospace;font-style:normal}.s5 #ob{font-size:20px}.s5 #ck{color:#ff8d6b}.s5 #nm{letter-spacing:.35em;transform:rotate(-2deg)}
-.s6 #ob,.s7 #ob,.s8 #ob{font-family:"Courier New",monospace;font-style:normal;color:#ffb39a;transform:rotate(1.6deg) translate(1vw,3vh);animation:dr 9s ease-in-out infinite alternate}.s6 #pc,.s7 #pc,.s8 #pc{color:#ffb39a;font-size:21px}.s6 #nm,.s7 #nm,.s8 #nm{color:#ff6a4d;letter-spacing:.6em;transform:rotate(-5deg) translateY(-3vh);font-size:32px}.s6 #ck{transform:scaleX(-1)}
-.s7.ce #ob{top:auto;bottom:18vh;left:50%;transform:translateX(-50%)}
-.s9 #ob{left:0;right:0;max-width:none!important;top:16%;text-align:center;font-size:clamp(26px,4.4vw,52px);line-height:1.1;font-style:normal;color:#ff5a3d;animation:sh .13s steps(2) infinite}.s9 #pc{color:#ff5a3d;font-size:30px}.s9 #ck{font-size:60px;color:#ff5a3d;line-height:1}
-.s11 #ob{opacity:.75}
-@keyframes dr{to{transform:rotate(-2deg) translate(4vw,6vh)}}@keyframes sh{to{transform:translate(1px,-1px)}}
-#fz{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .5s}#fz.on{opacity:.34}
-#crash{position:fixed;inset:0;margin:0;padding:8vh 7vw;display:none;background:#120a04;color:#efcf7c;font:clamp(14px,2vw,20px)/1.6 "Courier New",monospace;white-space:pre-wrap;z-index:5}#crash.on{display:block}
-.fk details,.fk small{visibility:hidden}
-#hr{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(60px,15vw,190px);letter-spacing:-.03em;opacity:0;transition:opacity 1.2s;color:#fff}
-#wd{position:absolute;inset:0;display:none;place-items:center;font-size:clamp(50px,13vw,170px);letter-spacing:.02em;color:#fff;mix-blend-mode:difference;text-shadow:none;white-space:pre}
-#load{position:fixed;inset:0;display:grid;place-items:center;background:#e9e2cf;color:#4b3d22;font-size:22px}
-#tch{display:none}.t #tch{display:block}#tch button{position:absolute;pointer-events:auto;width:84px;height:58px;padding:0;font-size:17px;opacity:.75}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{height:100%;margin:0;background:#000;overflow:hidden;color:#e4e6d8;font:24px/1.25 VT323,"Courier New",monospace;-webkit-user-select:none;user-select:none}
+#g{position:fixed;inset:0;margin:auto;width:min(100vw,133.334vh);height:min(100vh,75vw);touch-action:none;display:block;background:#000}body.on #g{cursor:none}body.on.pt #g{cursor:crosshair}
+button{font:inherit;font-size:28px;line-height:1;color:#e4e6d8;background:rgba(0,0,0,.72);border:1px solid #8d9182;padding:10px 22px;min-height:48px;cursor:pointer}button:hover,button:focus-visible{background:#e4e6d8;color:#000;outline:none}
+.ov{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:flex-end;gap:12px;padding:3vh 20px 6.5vh;text-align:center;overflow:auto;z-index:3}.ov p{margin:0;max-width:34em;text-shadow:0 0 4px #000,0 0 4px #000,0 0 8px #000}.sm{font-size:20px;color:#c2c6b4}
+#pause{justify-content:center;background:rgba(0,0,0,.66)}.row{display:flex;gap:12px 18px;flex-wrap:wrap;justify-content:center;align-items:center}label{display:flex;gap:8px;align-items:center;min-height:44px;text-shadow:0 0 4px #000,0 0 6px #000}input[type=range]{width:120px;accent-color:#e4e6d8}input[type=checkbox]{width:20px;height:20px;accent-color:#e4e6d8}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#000;z-index:4}#nm{position:fixed;left:50%;top:14%;transform:translateX(-50%);width:12em;max-width:80vw;font:inherit;font-size:30px;background:#000;color:#a8f0b2;border:1px solid #6c8a66;padding:8px;text-align:center;display:none;z-index:2;text-transform:uppercase}
+#tb{display:none}#tb button{position:fixed;z-index:2;min-width:68px;padding:10px;opacity:.72;touch-action:none}#tE{right:16px;bottom:108px}#tS{right:16px;bottom:28px}#tF{right:110px;bottom:28px}#tP{right:12px;top:12px}
+@media(max-height:560px){.ov{padding-bottom:3vh;gap:6px}.ov p{font-size:18px}button{min-height:40px;font-size:22px;padding:6px 16px}}
 </style>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script></head><body>
-<canvas id="g"></canvas>
-<div id="hud"><div id="hr"></div><div id="wd"></div><div id="ob"></div><div id="ck"></div><div id="nm"></div><div id="pc"></div><div id="pr"></div><div id="sub"></div><div id="tch"><button data-k="KeyE" style="right:14px;bottom:150px">Use</button><button data-k="ShiftLeft" style="right:14px;bottom:220px">Run</button></div></div>
-<div id="title" class="ov"><div class="box"><p id="tp">Your grandmother needs help with the harvest. Be inside before noon.</p><div class="row"><button id="play">Come home</button><button id="cont" hidden>Continue</button></div>
-<details><summary>Controls and settings</summary><p><b>WASD</b> walk, <b>mouse</b> or <b>arrow keys</b> look, <b>E</b> use, <b>Shift</b> run</p><div class="row" id="opts"><label><input type="checkbox" id="oG" checked>Blood</label><label><input type="checkbox" id="oF" checked>Strobe</label><label><input type="checkbox" id="oL">Faster graphics</label><label>Volume <input type="range" id="oV" min="0" max="1" step=".05" value=".8"></label><label>Look speed <input type="range" id="oS" min=".3" max="2.5" step=".1" value="1"></label></div></details>
-<p><small>Wear headphones. Strobing light, blood, bodies, and a few very loud moments. The game will pretend to freeze and break. Strobe and blood can be turned off.</small></p></div></div>
-<div id="fz"></div><pre id="crash"></pre>
-<div id="pause" class="ov"><div class="box"><h2 id="ph">The sun hasn't stopped</h2><div class="row"><button id="res">Go back outside</button><button id="quit">Leave</button></div><div id="o2"></div></div></div>
-<div id="note" class="ov"><div class="box"><div id="nt"></div></div></div>
-<div id="dead" class="ov"><div class="box"><h2 id="dh"></h2><p id="dp"></p><div class="row"><button id="again">Get up</button></div></div></div>
-<div id="end" class="ov"><div class="box"><h2 id="eh"></h2><div id="ep" style="white-space:pre-line"></div><div class="row"><button id="home">Close your eyes</button></div></div></div>
-<div id="load">Opening the shutters</div>
-<script type="module" src="game.js"></script></body></html>
+<canvas id="g" aria-label="Specimen Six game screen"></canvas><input id="nm" maxlength="12" autocomplete="off" spellcheck="false" aria-label="Your name">
+<div id="tb"><button id="tE">USE</button><button id="tS">EYES</button><button id="tF">LIGHT</button><button id="tP">II</button></div>
+<div id="off" class="ov"><p>WEAR HEADPHONES. TURN OFF THE LIGHTS.</p><div class="row"><button id="on">SWITCH ON</button><button id="cont" style="display:none">CARRY ON</button></div>
+<div class="row sm"><label>VOLUME <input type="range" id="vol" min="0" max="1" step=".05"></label><label><input type="checkbox" id="fl"> FLASHING LIGHTS</label><label><input type="checkbox" id="cu"> SOUND CAPTIONS</label></div>
+<p class="sm">For adults. Sudden loud noises, body horror and flashing pictures. It only saves when the tape changes.</p></div>
+<div id="pause" class="ov"><p style="font-size:44px">PAUSE</p><div class="row"><button id="res">PLAY</button><button id="rst">REWIND THIS TAPE</button><button id="quit">EJECT</button></div>
+<div class="row sm"><label>VOLUME <input type="range" id="vol2" min="0" max="1" step=".05"></label><label>MOUSE <input type="range" id="sen" min=".3" max="2.2" step=".05"></label><label><input type="checkbox" id="cu2"> SOUND CAPTIONS</label></div>
+<p class="sm">WASD MOVE &nbsp; CLICK HIT &nbsp; E USE &nbsp; F FLASHLIGHT &nbsp; HOLD SPACE CLOSE YOUR EYES</p></div>
+<div id="load">LOADING</div>
+<script type="module" src="main.js"></script></body></html>
