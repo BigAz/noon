@@ -12,6 +12,8 @@ const RW=8,RH=6,ring=rt(RW*160,RH*120);
 // what is written on the picture: by the camera (goes through the tape) and by the machine that is playing it (does not)
 const canv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');const t=new T.CanvasTexture(c);t.minFilter=t.magFilter=T.LinearFilter;t.generateMipmaps=false;t.colorSpace=T.NoColorSpace;return{c,x,t}};
 export const stamp=canv(640,480),osd=canv(640,480);
+// what the camera thinks it can see, and hear
+export const OS={mic:0,cov:1,red:0,micA:0,b:[0,1].map(()=>({x:.5,y:.5,s:.05,a:0,l:0}))};
 const q=new T.Mesh(new T.PlaneGeometry(2,2)),qs=new T.Scene(),qc=new T.OrthographicCamera(-1,1,1,-1,0,1);q.frustumCulled=false;qs.add(q);
 const VS='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';
 const H='precision highp float;varying vec2 u;uniform float t;float h1(float n){return fract(sin(n)*43758.5453);}float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float n1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h1(i),h1(i+1.),f);}float n2(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}\n';
@@ -88,15 +90,19 @@ void main(){float ln=floor(u.y*240.),tl=1.-u.y;vec2 p=u;float s1=fract(t*.917)*9
  {s:v(null),rg:v(ring.texture),par:v(0),track:v(0),wob:v(0),drop:v(.35),sat:v(1),warp:v(0),blue:v(0),rew:v(0),jam:v(0),inv:v(0),rt:v(0),soft:v(0),pink:v(0),rA:v(new T.Vector2())});
 const P_cp=pass('uniform sampler2D s;void main(){gl_FragColor=texture2D(s,u);}',{s:v(null)});
 // ---- the television
-const P_fn=pass(`uniform sampler2D a,b,o;uniform float par,roll,bend,osA;uniform vec2 rs;
+const P_fn=pass(`uniform sampler2D a,b,o;uniform float par,roll,bend,osA;uniform vec2 rs;uniform vec4 mc,bk[2];uniform vec2 bl;
+/* the corners it puts round things it has noticed */
+float brc(vec2 p,vec4 b,float g){vec2 d=abs(p-b.xy)*vec2(640.,480.);float h=b.z*640.,L=max(5.,h*.34),t=1.1+g;vec2 e=abs(d-h);float v=step(e.x,t)*step(h-L-g,d.y)*step(d.y,h+t),w=step(e.y,t)*step(h-L-g,d.x)*step(d.x,h+t);return max(v,w);}
 vec3 ln(vec2 p){p.y=fract(p.y+roll);float l=p.y*480.;float i=floor(l);float f=fract(l)-.5;float od=mod(i,2.);/* weave: one field on the even lines, one on the odd */
  float j=(floor(i/2.)+.5)/240.;vec3 A=texture2D(a,vec2(p.x,j)).rgb,B=texture2D(b,vec2(p.x,j)).rgb;vec3 me=od>.5?A:B;vec2 q=vec2(p.x,p.y);vec3 bl=(texture2D(a,q+vec2(0.,-.25/240.)).rgb+texture2D(b,q+vec2(0.,.25/240.)).rgb)*.5;float be=exp(-f*f*3.2);return mix(bl,me,.58)*mix(1.,be*1.18,.30);}
 void main(){vec2 p=u-.5;float r2=dot(p,p);p*=1.+bend*r2*.055;p+=.5;if(p.x<0.||p.x>1.||p.y<0.||p.y>1.){gl_FragColor=vec4(0.,0.,0.,1.);return;}
  vec3 c=vec3(ln(p-vec2(.0006,0.)).r,ln(p).g,ln(p+vec2(.0007,0.)).b);
  vec3 g=vec3(0.);for(int i=0;i<8;i++){float an=float(i)*.785+.3;vec2 kk=vec2(cos(an),sin(an)*1.33)*.018;g+=texture2D(b,p+kk).rgb;}g/=8.;c+=g*g*.13;
  vec4 k=texture2D(o,p),k2=texture2D(o,p-vec2(.0022,0.)),k3=texture2D(o,p+vec2(.0018,0.));float ka=max(k.a,max(k2.a,k3.a)*.75)*osA;vec3 kc=vec3(k2.r,k.g,k3.b);c=mix(c*(1.-ka*.0),kc+c*.06,ka);
+ for(int i=0;i<2;i++){vec4 q=bk[i];if(q.w>.01){float lk=i==0?bl.x:bl.y;vec3 bc=mix(vec3(.94,.95,.86),vec3(1.,.86,.38),lk);c=mix(c,c*.25,brc(p,q,1.3)*q.w*.7);c=mix(c,bc,brc(p,q,0.)*q.w);}}
+ if(mc.w>.01){vec2 m=vec2((p.x*640.-470.)/126.,((1.-p.y)*480.-78.)/13.);if(m.x>-.02&&m.x<1.02&&m.y>-.6&&m.y<1.6){float i=floor(m.x*18.),f=fract(m.x*18.),in_=step(0.,m.x)*step(m.x,1.)*step(0.,m.y)*step(m.y,1.);float on=step(i+.6,mc.x*18.),ov=step(mc.y,(i+.5)/18.);vec3 q=mix(vec3(.90,.92,.84),vec3(1.,.20,.10),ov);c=mix(c,c*.35,in_*.75*mc.w);c=mix(c,q*mix(.20,1.,on),in_*step(f,.70)*mc.w*mix(.55,1.,on));float l=step(abs(m.x-mc.y)*126.,1.5);c=mix(c,mix(vec3(1.,.84,.36),vec3(1.,.2,.1),mc.z),l*mc.w);}}
  if(rs.x>900.){float m=mod(floor(gl_FragCoord.x),3.);vec3 ms=m<.5?vec3(1.10,.95,.95):m<1.5?vec3(.95,1.10,.95):vec3(.95,.95,1.10);c*=ms;}
- c*=1.-.55*pow(r2*1.9,1.7);vec2 e=smoothstep(vec2(0.),vec2(.006),p)*smoothstep(vec2(0.),vec2(.006),1.-p);c*=e.x*e.y;c+=(h2(gl_FragCoord.xy+t)-.5)/255.;gl_FragColor=vec4(c*1.05,1.);}`,{a:v(fl[0].texture),b:v(fl[1].texture),o:v(osd.t),par:v(0),roll:v(0),bend:v(1),osA:v(1),rs:v(new T.Vector2(960,720))});
+ c*=1.-.55*pow(r2*1.9,1.7);vec2 e=smoothstep(vec2(0.),vec2(.006),p)*smoothstep(vec2(0.),vec2(.006),1.-p);c*=e.x*e.y;c+=(h2(gl_FragCoord.xy+t)-.5)/255.;gl_FragColor=vec4(c*1.05,1.);}`,{a:v(fl[0].texture),b:v(fl[1].texture),o:v(osd.t),mc:v(new T.Vector4()),bk:v([new T.Vector4(),new T.Vector4()]),bl:v(new T.Vector2()),par:v(0),roll:v(0),bend:v(1),osA:v(1),rs:v(new T.Vector2(960,720))});
 const run=(m,t)=>{q.material=m;ren.setRenderTarget(t);ren.render(qs,qc)};
 let n=0,now=0,cap=0,head=0,full=0,first=1,last=0;const jit=new T.Matrix4(),vp=new T.Matrix4();
 export const pre=new Set();export let calls=0;
@@ -110,7 +116,7 @@ export function render(dt,o={}){const c=o.cam||cam,k=n&1;n++;now+=dt;const tt=no
  if(C.rew){C.rp=(C.rp||0)+dt*C.rs;const m=Math.min(full,RW*RH);if(!m||C.rp>=m-1)C.rdone=true;u.rA.value.x=((head-1-Math.floor(Math.min(C.rp,Math.max(0,m-1))))%(RW*RH)+RW*RH)%(RW*RH)}
  run(P_tp,fl[k]);
  if(!C.rew&&!o.flat&&!C.norec&&(cap-=dt)<0){cap=.30;U(P_cp).s.value=ca[last].texture;const x=head%RW,y=Math.floor(head/RW)%RH;ring.viewport.set(x*160,y*120,160,120);run(P_cp,ring);head=(head+1)%(RW*RH);full++}
- const f=U(P_fn);f.par.value=k;f.t.value=tt;f.roll.value=C.roll;f.bend.value=C.bend;f.osA.value=C.osdA;run(P_fn,null)}
+ const f=U(P_fn);f.par.value=k;f.t.value=tt;f.roll.value=C.roll;f.bend.value=C.bend;f.osA.value=C.osdA;const ok=C.rew?0:1;f.mc.value.set(OS.mic,OS.cov,OS.red,OS.micA*ok);for(let i=0;i<2;i++){const b=OS.b[i];f.bk.value[i].set(b.x,b.y,b.s,b.a*ok)}f.bl.value.set(OS.b[0].l,OS.b[1].l);run(P_fn,null)}
 export const rewindStart=(sp=14)=>{C.rew=1;C.rp=0;C.rs=sp;C.rdone=false};export const rewindStop=()=>{C.rew=0;full=0};
 // an old laptop should still be able to play the tape
 export const quality=l=>{sc.samples=l>1?0:2;sc.dispose()};

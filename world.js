@@ -26,7 +26,7 @@ const bm={};export const basic=(n,o={})=>{const k=n+JSON.stringify(o);if(bm[k])r
 export function board(w,h,draw,o={}){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');draw(x,w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;return{c,x,t,draw:f=>{f(x,w,h);t.needsUpdate=true}}}
 // ---- bring in the models
 export const Q={};
-export async function loadAll(tick){let d=0;const L=['cell','home','beetle','keeper','seven','relief','toys'];await Promise.all(L.map(async n=>{try{Q[n]=await glb(n)}catch(e){console.warn('model',n,e)}tick?.(++d/L.length)}))}
+export async function loadAll(tick){let d=0;const L=['cell','home','beetle','keeper','seven','relief','toys','amyb','dad'];await Promise.all(L.map(async n=>{try{Q[n]=await glb(n)}catch(e){console.warn('model',n,e)}tick?.(++d/L.length)}))}
 const dress=(o,lm,skip=()=>null)=>o.traverse(q=>{if(!q.isMesh)return;const n=q.material.name,k=skip(q,n);q.material=mk(n,k===0?null:lm);q.castShadow=true;q.receiveShadow=true;q.frustumCulled=!q.isSkinnedMesh});
 export const byName=(o,n)=>o.getObjectByName(n);
 // ================= the room =================

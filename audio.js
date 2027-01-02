@@ -19,10 +19,10 @@ export function start(){if(AC){AC.resume();return A.load}
  // the little speaker over the door, and the one on the shelf
  const box=(hp,lp,pk,dr)=>{const i=gn(1),a=bq('highpass',hp,.8),b=bq('peaking',pk,1.2,null,9),c=bq('lowpass',lp,.9);const d=shaper(x=>Math.tanh(x*dr)/Math.tanh(dr)*.8);i.connect(a);a.connect(b);b.connect(d);d.connect(c);const p=pan();c.connect(p.in);return{in:i,p}};
  NB=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);{const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1}
- A.spk=box(430,3300,1700,3.2);A.spk.p.set(3.2,2.33,0);A.spk.p.room='cell';A.mon=box(520,2700,1400,2.6);A.toy=box(600,3800,2000,2.4);
+ A.spk=box(430,3300,1700,3.2);A.spk.p.set(3.2,2.33,0);A.spk.p.room='cell';A.mon=box(520,2700,1400,2.6);A.toy=box(600,3800,2000,2.4);/* held against one ear */{const i=gn(1),q=AC.createStereoPanner?.();if(q){q.pan.value=.62;i.connect(q);q.connect(A.vo)}else i.connect(A.vo);A.tel={in:i}}
  for(const w in A.lazy||{}){A[w].at=A.lazy[w][0];A[w].room=A.lazy[w][1]}
- const first=['L_crt','L_hiss','L_hum','L_deep','L_d1','L_reel','L_rew','blip','key','click','relay','degauss','static','cutoff','vin','vplay','vstop','bf0','bf1','L_breathK','L_breathP','fabric','sting','gst0','gst1','crunch','crk0','crk1','crk2','gasp','slot','slotc','skit0','skit1','veil','paperu','paperd','slap','knk','heart','deb1','bt0','bt1','bt2','bt3','bt4','L_d2',...Object.keys(SND).filter(k=>k.startsWith('j_'))];
- A.load=Promise.all([...first.map(k=>dec(SND,k)),...Object.keys(VO).filter(k=>k[0]==='s').map(k=>dec(VO,k,'v:'))]).then(()=>{A.ready=true});
+ const first=['L_crt','L_hiss','L_hum','L_deep','L_d1','L_reel','L_rew','blip','key','click','relay','degauss','static','cutoff','vin','vplay','vstop','bf0','bf1','L_breathK','L_breathP','fabric','sting','gst0','gst1','crunch','crk0','crk1','crk2','gasp','slot','slotc','skit0','skit1','veil','paperu','paperd','slap','knk','heart','deb1','bt0','bt1','bt2','bt3','bt4','L_d2','skit2','skit3','dose','bolts','dopen','dshut','bdrop','plank','scr0','L_rain','L_line','abeep','amach','dialt','dtmf','ringb','pick','hang','L_off','hngr','coat','creak','wood','page','toyc','rstop',...Object.keys(SND).filter(k=>/^(j_|h_|kn\d|kw\d|fv|pnd)/.test(k))];
+ A.load=Promise.all([...first.map(k=>dec(SND,k)),...Object.keys(VO).filter(k=>/^([sgpt]\d|h0[123]|w0[24]|e1)/.test(k)).map(k=>dec(VO,k,'v:'))]).then(()=>{A.ready=true});
  A.all=A.load.then(async()=>{const l=[...Object.keys(SND).map(k=>[SND,k,'']),...Object.keys(VO).map(k=>[VO,k,'v:'])].filter(([,k,p])=>!A.B[p+k]);for(let i=0;i<l.length;i+=10)await Promise.all(l.slice(i,i+10).map(q=>dec(...q)));A.full=true});
  return A.load}
 // ---- where a sound is, and what is in the way. rooms: cell corr tun home obs cav, * = nowhere in particular
@@ -37,7 +37,7 @@ export function play(k,o={}){if(o.at&&!isFinite(o.at[0]+o.at[1]+o.at[2])){consol
  g.connect(d);if(o.wet){const w=gn(o.wet,A.rvIn);g.connect(w)}s.start(AC.currentTime+(o.d||0),o.o||0);return{s,g,p:g.pn,stop(t=.05){try{g.gain.setTargetAtTime(0,AC.currentTime,t);s.stop(AC.currentTime+t*6)}catch{}}}}
 // ---- voices. via: 'spk' over the door, 'mon' the baby monitor, 'toy', or a place
 let cur=[];export const hush=()=>{for(const c of cur)c?.stop(.02);cur=[]};
-const VG=o=>o.via==='spk'?2.3:o.via==='mon'?1.5:o.via==='toy'?1.3:1;const viaBus=o=>o.via?A[o.via]?.in:o.bus||A.vo;
+const VG=o=>o.via==='spk'?2.3:o.via==='mon'?1.5:o.via==='toy'?1.3:o.via==='tel'?1.05:1;const viaBus=o=>o.via?A[o.via]?.in:o.bus||A.vo;
 export function voice(k,o={}){if(!AC)return null;const v=play('v:'+k,{j:0,...o,g:(o.g??1.15)*VG(o),bus:viaBus(o)});cur.push(v);if(cur.length>6)cur.shift();return v}
 let NM=null;export const loadNames=()=>NM||(NM=import('./names.js').then(m=>m.default).catch(()=>({})));
 // your name, said by something that has only ever seen it written down
